@@ -28,7 +28,7 @@ jobs:
       - name: Run job
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          JOB_INPUT: ${{ toJSON(github.event.client_payload) || inputs.payload }}
+          JOB_INPUT: ${{ github.event_name == 'repository_dispatch' && toJSON(github.event.client_payload) || inputs.payload }}
           SOURCE_REPO: ${{ vars.SOURCE_REPO || 'icezxf/QMS' }}
         run: |
           set -euo pipefail
