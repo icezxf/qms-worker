@@ -1,0 +1,44 @@
+name: QMS Job
+
+on:
+  repository_dispatch:
+    types: [qms-job]
+  workflow_dispatch:
+    inputs:
+      job:
+        description: '任务类型：sync / strm / scrape'
+        required: true
+        default: 'sync'
+      payload:
+        description: 'JSON 参数'
+        required: false
+        default: '{}'
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Run job
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          JOB_INPUT: ${{ toJSON(github.event.client_payload) || inputs.payload }}
+          SOURCE_REPO: ${{ vars.SOURCE_REPO || 'icezxf/QMS' }}
+        run: |
+          set -euo pipefail
+          echo "收到任务参数: $JOB_INPUT"
+          job=$(printf '%s' "$JOB_INPUT" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d.get("job","sync"))')
+          echo "任务类型: $job"
+          case "$job" in
+            sync) echo "TODO: 网盘同步逻辑（115 / 百度 / OpenList）" ;;
+            strm) echo "TODO: STRM 生成逻辑" ;;
+            scrape) echo "TODO: 媒体刮削逻辑" ;;
+            *) echo "未知任务: $job"; exit 1 ;;
+          esac
+          echo "任务完成"
