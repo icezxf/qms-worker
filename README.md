@@ -1,33 +1,44 @@
 # QMS Worker
 
-QMediaSync 精简版：Cloudflare Worker 负责前端交互与轻量 API，GitHub Actions 负责网盘同步、STRM 生成和媒体刮削等重任务。
+基于 [icezxf/QMS](https://github.com/icezxf/QMS) 精简重构：**Cloudflare Worker 负责前端交互与轻量 API，GitHub Actions 负责网盘同步、STRM 生成和媒体刮削等重任务。**
+
+## 已部署
+
+- Worker：`qms-worker`
+- 访问地址：`https://qms-worker.workers.dev`
+- 前端访问密码：`boc81838`
+- Worker secrets：`GITHUB_TOKEN`、`GITHUB_REPO`、`ACCESS_PASSWORD`（均已配置生效）
 
 ## 架构
 
-- Cloudflare Worker：静态托管 Vue 精简前端；密码登录与会话 Cookie；接收任务提交，调用 GitHub repository_dispatch。
-- GitHub Actions：接收 qms-job 事件；执行 sync / strm / scrape 任务；保留扩展点，可接回原 QMS 的同步/刮削脚本。
+- Cloudflare Worker（内联静态资源，单文件部署）
+  - 托管 Vue 精简前端（登录页 + 任务提交页）
+  - 密码登录与 HttpOnly Cookie 会话
+  - `/api/status` 检查状态、`/api/login` 登录、`/api/jobs` 提交任务
+  - 提交任务时调用 GitHub `repository_dispatch`
+- GitHub Actions（`.github/workflows/job.yml`）
+  - 监听 `qms-job` 事件，执行 `sync` / `strm` / `scrape` 三类任务
+  - 目前为骨架（TODO 占位），可接回原 QMS 的同步 / 刮削逻辑
 
 ## 保留 / 精简
 
-- 保留：115 / 百度网盘 / OpenList 同步、STRM 生成、媒体刮削。
-- 精简：Emby、通知渠道、备份、桌面托盘、SSE、内置数据库、自更新等模块。
-
-## 部署到 Cloudflare Workers
-
-1. 安装依赖：npm install
-2. 构建：npm run build
-3. 登录：npx wrangler login
-4. 配置 secrets：GITHUB_TOKEN（repo 权限）、GITHUB_REPO（icezxf/qms-worker）、ACCESS_PASSWORD（前端登录密码）
-5. 部署：npx wrangler deploy
-
-## GitHub Actions 配置
-
-在仓库 Settings → Secrets and variables → Actions 中配置；可选变量 SOURCE_REPO，默认 icezxf/QMS。
+- 保留：115 / 百度网盘 / OpenList 同步、STRM 生成、媒体刮削（Actions 侧扩展点）。
+- 精简：Emby、通知渠道、备份、桌面托盘、SSE、内置数据库、自更新等重状态模块。
 
 ## 本地开发
 
-npm install && npm run dev
+```bash
+npm install
+npm run dev
+```
 
-## 来源
+构建（前端 + 内联 Worker）：`npm run build`，产物 `dist/worker.js`（前端已内联）。
 
-基于 icezxf/QMS 精简重构。
+## 重新部署
+
+用 Cloudflare API Token 上传单文件到 Workers Script API（`PUT /accounts/{account_id}/workers/scripts/qms-worker`），metadata 中带三个 bindings；或用 `npm run deploy`（需先 `npx wrangler login`）。
+
+## GitHub Actions 配置
+
+- 仓库 Settings → Secrets and variables → Actions（可选变量 `SOURCE_REPO`，默认 `icezxf/QMS`）
+- 端到端已验证：Worker `/api/jobs` → GitHub `repository_dispatch` → Actions 运行成功。
