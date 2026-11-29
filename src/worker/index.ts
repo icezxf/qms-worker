@@ -45,12 +45,7 @@ export default {
       if (!env.GITHUB_TOKEN || !env.GITHUB_REPO || !env.ACCESS_PASSWORD) {
         return json({ error: 'Worker 未配置 GITHUB_TOKEN / GITHUB_REPO / ACCESS_PASSWORD' }, 500)
       }
-      if (!(await authorized(request, env))) {
-        return json({ error: '未授权' }, 401)
-      }
-      if (url.pathname === '/api/status') {
-        return json({ ok: true, repo: env.GITHUB_REPO })
-      }
+      // 登录接口必须先于授权检查，否则未登录时无法登录
       if (url.pathname === '/api/login' && request.method === 'POST') {
         const body = await request.json().catch(() => ({})) as { password?: string }
         if (body.password !== env.ACCESS_PASSWORD) return json({ error: '密码错误' }, 401)
@@ -59,6 +54,12 @@ export default {
             'set-cookie': `qms_auth=${encodeURIComponent(env.ACCESS_PASSWORD)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000`,
           },
         })
+      }
+      if (!(await authorized(request, env))) {
+        return json({ error: '未授权' }, 401)
+      }
+      if (url.pathname === '/api/status') {
+        return json({ ok: true, repo: env.GITHUB_REPO })
       }
       if (url.pathname === '/api/jobs' && request.method === 'POST') {
         const body = await request.json().catch(() => ({})) as Record<string, unknown>

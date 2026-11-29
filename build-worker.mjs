@@ -1,4 +1,4 @@
-// 构建脚本：把 dist 静态资源内联进 Worker，便于通过 API 单文件上传部署
+// 临时脚本：把 dist 静态资源内联进 Worker，便于通过 API 单文件上传部署
 import fs from 'node:fs'
 import path from 'node:path'
 
@@ -6,11 +6,10 @@ const root = process.cwd()
 const dist = path.join(root, 'dist')
 
 const html = fs.readFileSync(path.join(dist, 'index.html'), 'utf8')
-const assetsDir = path.join(dist, 'assets')
-const jsFile = fs.readdirSync(assetsDir).find((f) => f.endsWith('.js'))
-const cssFile = fs.readdirSync(assetsDir).find((f) => f.endsWith('.css'))
-const js = fs.readFileSync(path.join(assetsDir, jsFile), 'utf8')
-const css = fs.readFileSync(path.join(assetsDir, cssFile), 'utf8')
+const jsFile = fs.readdirSync(path.join(dist, 'assets')).find((f) => f.endsWith('.js'))
+const cssFile = fs.readdirSync(path.join(dist, 'assets')).find((f) => f.endsWith('.css'))
+const js = fs.readFileSync(path.join(dist, 'assets', jsFile), 'utf8')
+const css = fs.readFileSync(path.join(dist, 'assets', cssFile), 'utf8')
 
 const assets = {
   '/': [html, 'text/html; charset=utf-8'],
@@ -54,8 +53,7 @@ export default {
       if (!env.GITHUB_TOKEN || !env.GITHUB_REPO || !env.ACCESS_PASSWORD) {
         return json({ error: 'Worker 未配置 GITHUB_TOKEN / GITHUB_REPO / ACCESS_PASSWORD' }, 500);
       }
-      if (!(await authorized(request, env))) return json({ error: '未授权' }, 401);
-      if (url.pathname === '/api/status') return json({ ok: true, repo: env.GITHUB_REPO });
+      // 登录接口必须先于授权检查，否则未登录时无法登录
       if (url.pathname === '/api/login' && request.method === 'POST') {
         const body = await request.json().catch(() => ({}));
         if (body.password !== env.ACCESS_PASSWORD) return json({ error: '密码错误' }, 401);
@@ -65,6 +63,8 @@ export default {
           },
         });
       }
+      if (!(await authorized(request, env))) return json({ error: '未授权' }, 401);
+      if (url.pathname === '/api/status') return json({ ok: true, repo: env.GITHUB_REPO });
       if (url.pathname === '/api/jobs' && request.method === 'POST') {
         const body = await request.json().catch(() => ({}));
         try { await dispatch(body, env); return json({ ok: true }); }
@@ -80,5 +80,5 @@ export default {
 };
 `
 
-fs.writeFileSync(path.join(dist, 'worker.js'), worker.trim())
+fs.writeFileSync(path.join(root, 'dist', 'worker.js'), worker.trim())
 console.log('generated dist/worker.js', Buffer.byteLength(worker), 'bytes')
