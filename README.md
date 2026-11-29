@@ -5,7 +5,7 @@
 ## 已部署
 
 - Worker：`qms-worker`
-- 访问地址：`https://qms-worker.workers.dev`
+- 自定义域名：**https://qms.icefire000.eu.org**
 - 前端访问密码：`boc81838`
 - Worker secrets：`GITHUB_TOKEN`、`GITHUB_REPO`、`ACCESS_PASSWORD`（均已配置生效）
 
@@ -15,6 +15,7 @@
   - 托管 Vue 精简前端（登录页 + 任务提交页）
   - 密码登录与 HttpOnly Cookie 会话
   - `/api/status` 检查状态、`/api/login` 登录、`/api/jobs` 提交任务
+  - 登录接口置于鉴权检查之前（否则未登录无法登录）
   - 提交任务时调用 GitHub `repository_dispatch`
 - GitHub Actions（`.github/workflows/job.yml`）
   - 监听 `qms-job` 事件，执行 `sync` / `strm` / `scrape` 三类任务
@@ -41,4 +42,4 @@ npm run dev
 ## GitHub Actions 配置
 
 - 仓库 Settings → Secrets and variables → Actions（可选变量 `SOURCE_REPO`，默认 `icezxf/QMS`）
-- 端到端已验证：Worker `/api/jobs` → GitHub `repository_dispatch` → Actions 运行成功。
+- 端到端已验证：自定义域名 `/api/login` 登录 → `/api/jobs` 提交 → GitHub `repository_dispatch` → Actions 运行成功。
