@@ -6,7 +6,7 @@
 
 - Worker：`qms-worker`
 - 自定义域名：**https://qms.icefire000.eu.org**
-- 前端访问密码：`boc81838`
+- 前端访问密码：在 Worker secrets `ACCESS_PASSWORD` 中设置（请勿写入仓库）
 - Worker secrets：`GITHUB_TOKEN`、`GITHUB_REPO`、`ACCESS_PASSWORD`（均已配置生效）
 
 ## 架构
