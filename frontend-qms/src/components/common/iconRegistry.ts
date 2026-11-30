@@ -1,0 +1,62 @@
+import {
+  DataAnalysis,
+  DataLine,
+  Cloudy,
+  Document,
+  DocumentCopy,
+  Download,
+  Film,
+  Folder,
+  FolderOpened,
+  House,
+  Key,
+  Link,
+  List,
+  Monitor,
+  Operation,
+  Picture,
+  Promotion,
+  RefreshLeft,
+  Setting,
+  Tools,
+  Upload,
+  User,
+  UserFilled,
+  VideoCamera,   // ===== 新增 =====
+  VideoPlay,
+  View,
+} from '@element-plus/icons-vue'
+import { markRaw, type Component } from 'vue'
+
+const iconRegistry: Record<string, Component> = {
+  DataAnalysis: markRaw(DataAnalysis),
+  DataLine: markRaw(DataLine),
+  Cloudy: markRaw(Cloudy),
+  Document: markRaw(Document),
+  DocumentCopy: markRaw(DocumentCopy),
+  Download: markRaw(Download),
+  Film: markRaw(Film),
+  Folder: markRaw(Folder),
+  FolderOpened: markRaw(FolderOpened),
+  House: markRaw(House),
+  Key: markRaw(Key),
+  Link: markRaw(Link),
+  List: markRaw(List),
+  Monitor: markRaw(Monitor),
+  Operation: markRaw(Operation),
+  Picture: markRaw(Picture),
+  Promotion: markRaw(Promotion),
+  RefreshLeft: markRaw(RefreshLeft),
+  Setting: markRaw(Setting),
+  Tools: markRaw(Tools),
+  Upload: markRaw(Upload),
+  User: markRaw(User),
+  UserFilled: markRaw(UserFilled),
+  VideoCamera: markRaw(VideoCamera),   // ===== 新增 =====
+  VideoPlay: markRaw(VideoPlay),
+  View: markRaw(View),
+}
+
+export const getIconComponent = (icon?: string): Component => {
+  return iconRegistry[icon ?? ''] ?? iconRegistry.Setting
+}
